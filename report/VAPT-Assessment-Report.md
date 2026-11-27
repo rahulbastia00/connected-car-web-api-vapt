@@ -35,7 +35,7 @@
     </tr>
     <tr>
       <td><strong>Report Status</strong></td>
-      <td>Baseline Reconnaissance Complete · Exploitation &amp; Findings Pending</td>
+      <td>Authenticated API Testing In Progress · 1 Medium &amp; 1 Informational Finding Confirmed</td>
     </tr>
     <tr>
       <td><strong>Evidence Repository</strong></td>
@@ -62,11 +62,11 @@
 
 A formal grey-box Vulnerability Assessment and Penetration Testing (VAPT) engagement is being conducted against the **Connected-Car Web & REST API Platform (crAPI)**. The objective of this assessment is to evaluate the security posture of the platform's public-facing web gateway, backend microservice routing layer, authentication and authorization controls, and supporting REST API endpoints against industry-recognized threat models.
 
-Initial network discovery, service fingerprinting, and unauthenticated API endpoint enumeration have been completed against the target host. This report documents the verified attack surface, baseline security controls observed during reconnaissance, and establishes the structured reporting framework for confirmed technical findings and remediation tracking.
+Initial network discovery, service fingerprinting, and unauthenticated API endpoint enumeration have been completed against the target host, and authenticated API security testing is actively underway. To date, **1 Medium-severity vulnerability** (`CRAPI-001`: Excessive Data Exposure via Community Posts API) and **1 Informational observation** (`INFO-001`: 7-day unrevokable RS256 JWT lifetime) have been confirmed and documented alongside the verified attack surface and baseline controls.
 
 ### 1.2 Overall Risk Posture (Summary Matrix)
 
-> *Note: The risk metrics below are initialized for the current engagement state and will be finalized upon completion of authenticated API testing and business-logic exploitation.*
+> *Note: The risk metrics below reflect findings confirmed during authenticated API testing to date and will be updated as remaining microservice workflows are evaluated.*
 
 <table>
   <thead>
@@ -81,38 +81,38 @@ Initial network discovery, service fingerprinting, and unauthenticated API endpo
     <tr>
       <td><strong>Critical</strong></td>
       <td><img src="https://img.shields.io/badge/CRITICAL-B91C1C?style=flat-square" alt="CRITICAL" /></td>
-      <td align="center"><code>TBD (0)</code></td>
-      <td>Pending Exploitation Verification</td>
+      <td align="center"><code>0</code></td>
+      <td>Pending Additional Testing</td>
     </tr>
     <tr>
       <td><strong>High</strong></td>
       <td><img src="https://img.shields.io/badge/HIGH-EA580C?style=flat-square" alt="HIGH" /></td>
-      <td align="center"><code>TBD (0)</code></td>
-      <td>Pending Exploitation Verification</td>
+      <td align="center"><code>0</code></td>
+      <td>Pending Additional Testing</td>
     </tr>
     <tr>
       <td><strong>Medium</strong></td>
       <td><img src="https://img.shields.io/badge/MEDIUM-D97706?style=flat-square" alt="MEDIUM" /></td>
-      <td align="center"><code>TBD (0)</code></td>
-      <td>Pending Exploitation Verification</td>
+      <td align="center"><code>1</code></td>
+      <td>Confirmed (<code>CRAPI-001</code>)</td>
     </tr>
     <tr>
       <td><strong>Low</strong></td>
       <td><img src="https://img.shields.io/badge/LOW-2563EB?style=flat-square" alt="LOW" /></td>
-      <td align="center"><code>TBD (0)</code></td>
-      <td>Pending Exploitation Verification</td>
+      <td align="center"><code>0</code></td>
+      <td>Pending Additional Testing</td>
     </tr>
     <tr>
       <td><strong>Informational</strong></td>
       <td><img src="https://img.shields.io/badge/INFO-4B5563?style=flat-square" alt="INFO" /></td>
-      <td align="center"><code>TBD (0)</code></td>
-      <td>Pending Exploitation Verification</td>
+      <td align="center"><code>1</code></td>
+      <td>Observed (7-Day Unrevokable RS256 JWT Lifetime)</td>
     </tr>
   </tbody>
   <tfoot>
     <tr>
       <td colspan="2"><strong>Overall Engagement Risk Rating</strong></td>
-      <td colspan="2"><img src="https://img.shields.io/badge/STATUS-ASSESSMENT%20IN%20PROGRESS-374151?style=flat-square" alt="ASSESSMENT IN PROGRESS" /></td>
+      <td colspan="2"><img src="https://img.shields.io/badge/MEDIUM-D97706?style=flat-square" alt="MEDIUM" /> <img src="https://img.shields.io/badge/ASSESSMENT%20IN%20PROGRESS-374151?style=flat-square" alt="ASSESSMENT IN PROGRESS" /></td>
     </tr>
   </tfoot>
 </table>
@@ -316,7 +316,7 @@ ffuf -u http://localhost:8888/community/api/FUZZ -w wordlists/api-words.txt -mc 
 
 ## 4. Detailed Technical Findings
 
-> *This section contains the structured findings register and standardized reporting template for confirmed vulnerabilities. Confirmed evidence artifacts will be archived in `evidence/02-findings/`.*
+> *This section documents confirmed technical vulnerabilities and security observations identified during authenticated assessment. Supporting evidence artifacts are archived in `evidence/02-findings/`.*
 
 ### 4.1 Findings Register
 
@@ -334,26 +334,172 @@ ffuf -u http://localhost:8888/community/api/FUZZ -w wordlists/api-words.txt -mc 
   <tbody>
     <tr>
       <td><code>CRAPI-001</code></td>
-      <td><em>[Placeholder — Pending Confirmed Finding]</em></td>
-      <td><img src="https://img.shields.io/badge/PENDING-6B7280?style=flat-square" alt="PENDING" /></td>
-      <td><code>API1:2023 / CWE-639</code></td>
-      <td><code>TBD</code></td>
-      <td>Template</td>
+      <td><a href="#crapi-001-excessive-data-exposure-via-community-posts-api">Excessive Data Exposure via Community Posts API</a></td>
+      <td><img src="https://img.shields.io/badge/MEDIUM-D97706?style=flat-square" alt="MEDIUM" /></td>
+      <td><code>API3:2023 / CWE-359</code></td>
+      <td><code>GET /community/api/v2/community/posts/recent</code></td>
+      <td>Confirmed</td>
     </tr>
     <tr>
-      <td><code>CRAPI-002</code></td>
-      <td><em>[Placeholder — Pending Confirmed Finding]</em></td>
-      <td><img src="https://img.shields.io/badge/PENDING-6B7280?style=flat-square" alt="PENDING" /></td>
-      <td><code>API2:2023 / CWE-287</code></td>
-      <td><code>TBD</code></td>
-      <td>Template</td>
+      <td><code>INFO-001</code></td>
+      <td><a href="#info-001-extended-7-day-unrevokable-rs256-jwt-lifetime">Extended 7-Day Unrevokable RS256 JWT Lifetime</a></td>
+      <td><img src="https://img.shields.io/badge/INFO-4B5563?style=flat-square" alt="INFO" /></td>
+      <td><code>API2:2023 / CWE-613</code></td>
+      <td>Identity Token Issuance (<code>/identity/api/auth/*</code>)</td>
+      <td>Observed</td>
     </tr>
   </tbody>
 </table>
 
-### 4.2 Technical Finding Template
+### 4.2 Confirmed Findings
 
-<!-- Duplicate this template block for each confirmed vulnerability -->
+<div align="left">
+
+#### `[CRAPI-001]` Excessive Data Exposure via Community Posts API
+
+<table>
+  <tbody>
+    <tr>
+      <td><strong>Severity</strong></td>
+      <td><img src="https://img.shields.io/badge/MEDIUM-D97706?style=flat-square" alt="MEDIUM" /></td>
+      <td><strong>CVSS v3.1 Score</strong></td>
+      <td><code>6.5 (AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N)</code></td>
+    </tr>
+    <tr>
+      <td><strong>OWASP Mapping</strong></td>
+      <td><code>OWASP API3:2023 — Broken Object Property Level Authorization</code></td>
+      <td><strong>MITRE CWE</strong></td>
+      <td><code>CWE-359 (Exposure of Private Personal Information to an Unauthorized Actor)</code></td>
+    </tr>
+    <tr>
+      <td><strong>Affected Component</strong></td>
+      <td><code>crapi-community</code> (proxied via <code>crapi-web</code>)</td>
+      <td><strong>Affected Endpoint</strong></td>
+      <td><code>GET /community/api/v2/community/posts/recent</code></td>
+    </tr>
+  </tbody>
+</table>
+
+</div>
+
+- **Description**: While the web application UI renders only public author nicknames (`Adam`, `Pogba`, `Robot`) alongside community post titles and body text, the backend API returns the complete internal user object inside each post's `author` JSON object. Specifically, authenticated responses expose private user email addresses (`adam007@example.com`, `pogba006@example.com`, `robot001@example.com`), sequential integer user identifiers (`authorid`), account creation timestamps, and private `vehicleid` UUIDs (`f89b5f21-7829-45cb-a650-299a61090378`, `cd515c12-0fc1-48ae-8b61-9230b70a845b`, `4bae9968-ec7f-4de3-a3a0-ba1b2ab5e5e5`).
+- **Business & Security Impact**: Returning unmasked internal user properties to any authenticated peer violates data minimization and exposes customer PII (`email`) for targeted phishing or credential-stuffing campaigns. More critically, leaking other users' private `vehicleid` UUIDs and sequential `authorid` values eliminates object identifier unpredictability and provides valid target identifiers that facilitate chained Broken Object Level Authorization (BOLA / IDOR) attacks against vehicle-scoped endpoints.
+- **Steps to Reproduce**:
+  1. Authenticate to the platform as a standard user and capture a valid Bearer JWT (`$TOKEN`).
+  2. Issue an authenticated `GET` request to `/community/api/v2/community/posts/recent` via the web gateway (`http://localhost:8888`).
+  3. Inspect the returned JSON payload and observe the exposed `author.email`, `author.vehicleid`, and `authorid` attributes across all returned community posts.
+
+<details>
+<summary><strong>Proof of Concept &amp; Evidence:</strong> Authenticated <code>curl</code> Request, Redacted JSON Response &amp; Screenshot (<code>finding-01-excessive-data-exposure.png</code>)</summary>
+
+**Authenticated Request:**
+
+```bash
+curl -s -H "Authorization: Bearer <REDACTED_JWT>" http://localhost:8888/community/api/v2/community/posts/recent | python3 -m json.tool | head -n 55
+```
+
+**Observed JSON Response (JWT &amp; session context redacted):**
+
+```json
+{
+    "posts": [
+        {
+            "id": "YRD5MCC8ig2SS8yzoZHzTi",
+            "title": "Title 3",
+            "content": "Hello world 3",
+            "author": {
+                "nickname": "Robot",
+                "email": "robot001@example.com",
+                "vehicleid": "4bae9968-ec7f-4de3-a3a0-ba1b2ab5e5e5",
+                "profile_pic_url": "",
+                "created_at": "2026-11-26T14:54:06.911Z"
+            },
+            "comments": [],
+            "authorid": 3,
+            "CreatedAt": "2026-11-26T14:54:06.911Z"
+        },
+        {
+            "id": "Fb9qsGa59pLnfkDFTXaqdk",
+            "title": "Title 2",
+            "content": "Hello world 2",
+            "author": {
+                "nickname": "Pogba",
+                "email": "pogba006@example.com",
+                "vehicleid": "cd515c12-0fc1-48ae-8b61-9230b70a845b",
+                "profile_pic_url": "",
+                "created_at": "2026-11-26T14:54:06.909Z"
+            },
+            "comments": [],
+            "authorid": 2,
+            "CreatedAt": "2026-11-26T14:54:06.909Z"
+        },
+        {
+            "id": "2QPzwDzRWbP9Rbf3ALQxSJ",
+            "title": "Title 1",
+            "content": "Hello world 1",
+            "author": {
+                "nickname": "Adam",
+                "email": "adam007@example.com",
+                "vehicleid": "f89b5f21-7829-45cb-a650-299a61090378",
+                "profile_pic_url": "",
+                "created_at": "2026-11-26T14:54:06.898Z"
+            },
+            "comments": [],
+            "authorid": 1,
+            "CreatedAt": "2026-11-26T14:54:06.898Z"
+        }
+    ],
+    "next_offset": null,
+    "previous_offset": null,
+    "total": 3
+}
+```
+
+<br />
+
+![Excessive Data Exposure via Community Posts API](../evidence/02-findings/finding-01-excessive-data-exposure.png)
+
+</details>
+
+- **Remediation Recommendation**: Enforce a strict response Data Transfer Object (DTO) / serializer on `GET /community/api/v2/community/posts/recent` (and any related community post/comment endpoints) so that only explicitly allowlisted public author properties (`nickname` and `profile_pic_url`) are serialized to the client. Strip `email`, `vehicleid`, `authorid`, and internal account metadata from the public response model, and implement automated API contract tests to verify sensitive fields are never exposed.
+
+---
+
+<div align="left">
+
+#### `[INFO-001]` Extended 7-Day Unrevokable RS256 JWT Lifetime
+
+<table>
+  <tbody>
+    <tr>
+      <td><strong>Severity</strong></td>
+      <td><img src="https://img.shields.io/badge/INFO-4B5563?style=flat-square" alt="INFO" /></td>
+      <td><strong>CVSS v3.1 Score</strong></td>
+      <td><code>N/A (Informational / Hardening Observation)</code></td>
+    </tr>
+    <tr>
+      <td><strong>OWASP Mapping</strong></td>
+      <td><code>OWASP API2:2023 — Broken Authentication</code></td>
+      <td><strong>MITRE CWE</strong></td>
+      <td><code>CWE-613 (Insufficient Session Expiration)</code></td>
+    </tr>
+    <tr>
+      <td><strong>Affected Component</strong></td>
+      <td><code>crapi-identity</code></td>
+      <td><strong>Affected Endpoint</strong></td>
+      <td>Identity Token Issuance (<code>/identity/api/auth/*</code>)</td>
+    </tr>
+  </tbody>
+</table>
+
+</div>
+
+- **Observation & Security Impact**: Authenticated RS256 JSON Web Tokens issued by the identity service carry a 7-day validity window without server-side session revocation. If an access token is exfiltrated via XSS, client storage exposure, or local interception, an attacker retains valid API access for up to seven days even after user logout or password reset.
+- **Remediation Recommendation**: Reduce access-token lifetimes (e.g., 15–30 minutes), pair them with rotating refresh tokens, and enforce server-side token revocation / denylist validation on logout and credential changes.
+
+### 4.3 Technical Finding Template
+
+<!-- Duplicate this template block for additional confirmed vulnerabilities -->
 
 <div align="left">
 
@@ -410,7 +556,9 @@ Authorization: Bearer <REDACTED_JWT>
 
 ## 5. Remediation Roadmap
 
-> *Upon confirmation of findings in Section 4, each vulnerability will be mapped to a prioritized remediation horizon below.*
+> *Confirmed vulnerabilities and observations from Section 4 are mapped below to prioritized remediation horizons and actionable engineering controls.*
+
+### 5.1 Priority Horizon Summary
 
 <table>
   <thead>
@@ -428,33 +576,66 @@ Authorization: Bearer <REDACTED_JWT>
       <td><strong>Immediate</strong></td>
       <td><code>0–7 Days</code></td>
       <td><img src="https://img.shields.io/badge/CRITICAL-B91C1C?style=flat-square" alt="CRITICAL" /></td>
-      <td><code>TBD</code></td>
+      <td><code>None Identified</code></td>
       <td>Hotfix authentication bypasses, critical object-level authorization flaws, and exposed administrative actions.</td>
-      <td>Pending Findings</td>
+      <td>Pending Additional Testing</td>
     </tr>
     <tr>
       <td><strong>Short-Term</strong></td>
       <td><code>8–30 Days</code></td>
       <td><img src="https://img.shields.io/badge/HIGH-EA580C?style=flat-square" alt="HIGH" /></td>
-      <td><code>TBD</code></td>
+      <td><code>None Identified</code></td>
       <td>Enforce strict ownership validation, property-level allowlists, and token/secret hardening across microservices.</td>
-      <td>Pending Findings</td>
+      <td>Pending Additional Testing</td>
     </tr>
     <tr>
       <td><strong>Medium-Term</strong></td>
       <td><code>31–60 Days</code></td>
       <td><img src="https://img.shields.io/badge/MEDIUM-D97706?style=flat-square" alt="MEDIUM" /></td>
-      <td><code>TBD</code></td>
-      <td>Implement rate limiting, tighten CORS/security headers at the OpenResty gateway, and remediate business-logic edge cases.</td>
-      <td>Pending Findings</td>
+      <td><code>CRAPI-001</code></td>
+      <td>Enforce strict response DTO / serializer allowlisting on <code>GET /community/api/v2/community/posts/recent</code> so only <code>nickname</code> and <code>profile_pic_url</code> are serialized to clients.</td>
+      <td>Open — Remediation Pending</td>
     </tr>
     <tr>
       <td><strong>Long-Term</strong></td>
       <td><code>61–90 Days</code></td>
       <td><img src="https://img.shields.io/badge/LOW%20%2F%20INFO-2563EB?style=flat-square" alt="LOW / INFO" /></td>
-      <td><code>TBD</code></td>
-      <td>API inventory governance, automated SAST/DAST regression checks in CI/CD, and security logging enhancements.</td>
-      <td>Pending Findings</td>
+      <td><code>INFO-001</code></td>
+      <td>Shorten 7-day RS256 JWT lifetime, implement server-side revocation on logout/password reset, and embed API contract regression checks in CI/CD.</td>
+      <td>Open — Advisory</td>
+    </tr>
+  </tbody>
+</table>
+
+### 5.2 Finding-Level Remediation Matrix
+
+<table>
+  <thead>
+    <tr>
+      <th>Finding ID</th>
+      <th>Finding Title</th>
+      <th>Severity</th>
+      <th>Target SLA</th>
+      <th>Required Remediation Action</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>CRAPI-001</code></td>
+      <td>Excessive Data Exposure via Community Posts API</td>
+      <td><img src="https://img.shields.io/badge/MEDIUM-D97706?style=flat-square" alt="MEDIUM" /></td>
+      <td><code>31–60 Days</code></td>
+      <td>Enforce a strict response DTO / serializer on <code>GET /community/api/v2/community/posts/recent</code> so only <code>nickname</code> and <code>profile_pic_url</code> are returned, removing <code>email</code>, <code>authorid</code>, and <code>vehicleid</code>.</td>
+      <td>Open</td>
+    </tr>
+    <tr>
+      <td><code>INFO-001</code></td>
+      <td>Extended 7-Day Unrevokable RS256 JWT Lifetime</td>
+      <td><img src="https://img.shields.io/badge/INFO-4B5563?style=flat-square" alt="INFO" /></td>
+      <td><code>61–90 Days</code></td>
+      <td>Reduce RS256 access-token TTL, adopt rotating refresh tokens, and enforce server-side token revocation on logout and credential updates.</td>
+      <td>Open</td>
     </tr>
   </tbody>
 </table>
