@@ -1,0 +1,460 @@
+<div align="center">
+
+# Vulnerability Assessment & Penetration Testing (VAPT) Report
+
+### Connected-Car Web & REST API Platform (crAPI)
+
+**Engagement Classification:** Confidential — Grey-Box Security Assessment  
+**Assessment Date:** November 27, 2026  
+**Target Environment:** Local Containerized Deployment (`127.0.0.1`)  
+**Standards Alignment:** OWASP Top 10 (2021) · OWASP API Security Top 10 (2023) · NIST SP 800-115 · MITRE CWE
+
+</div>
+
+---
+
+<table>
+  <thead>
+    <tr>
+      <th>Document Control</th>
+      <th>Details</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Client / System Under Test</strong></td>
+      <td>Connected-Car Web &amp; REST API Platform (crAPI)</td>
+    </tr>
+    <tr>
+      <td><strong>Assessment Type</strong></td>
+      <td>Grey-Box Web Application &amp; REST API Penetration Test</td>
+    </tr>
+    <tr>
+      <td><strong>Primary Entry Points</strong></td>
+      <td>Web/API Gateway (<code>http://localhost:8888</code>) · Mail Service UI (<code>http://localhost:8025</code>)</td>
+    </tr>
+    <tr>
+      <td><strong>Report Status</strong></td>
+      <td>Baseline Reconnaissance Complete · Exploitation &amp; Findings Pending</td>
+    </tr>
+    <tr>
+      <td><strong>Evidence Repository</strong></td>
+      <td><code>evidence/01-reconnaissance/</code> · <code>evidence/02-findings/</code></td>
+    </tr>
+  </tbody>
+</table>
+
+---
+
+## Table of Contents
+
+1. [Executive Summary](#1-executive-summary)
+2. [Assessment Scope & Methodology](#2-assessment-scope--methodology)
+3. [Attack Surface & Reconnaissance Summary](#3-attack-surface--reconnaissance-summary)
+4. [Detailed Technical Findings](#4-detailed-technical-findings)
+5. [Remediation Roadmap](#5-remediation-roadmap)
+
+---
+
+## 1. Executive Summary
+
+### 1.1 Engagement Overview
+
+A formal grey-box Vulnerability Assessment and Penetration Testing (VAPT) engagement is being conducted against the **Connected-Car Web & REST API Platform (crAPI)**. The objective of this assessment is to evaluate the security posture of the platform's public-facing web gateway, backend microservice routing layer, authentication and authorization controls, and supporting REST API endpoints against industry-recognized threat models.
+
+Initial network discovery, service fingerprinting, and unauthenticated API endpoint enumeration have been completed against the target host. This report documents the verified attack surface, baseline security controls observed during reconnaissance, and establishes the structured reporting framework for confirmed technical findings and remediation tracking.
+
+### 1.2 Overall Risk Posture (Summary Matrix)
+
+> *Note: The risk metrics below are initialized for the current engagement state and will be finalized upon completion of authenticated API testing and business-logic exploitation.*
+
+<table>
+  <thead>
+    <tr>
+      <th>Severity Rating</th>
+      <th>Badge</th>
+      <th>Confirmed Count</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Critical</strong></td>
+      <td><img src="https://img.shields.io/badge/CRITICAL-B91C1C?style=flat-square" alt="CRITICAL" /></td>
+      <td align="center"><code>TBD (0)</code></td>
+      <td>Pending Exploitation Verification</td>
+    </tr>
+    <tr>
+      <td><strong>High</strong></td>
+      <td><img src="https://img.shields.io/badge/HIGH-EA580C?style=flat-square" alt="HIGH" /></td>
+      <td align="center"><code>TBD (0)</code></td>
+      <td>Pending Exploitation Verification</td>
+    </tr>
+    <tr>
+      <td><strong>Medium</strong></td>
+      <td><img src="https://img.shields.io/badge/MEDIUM-D97706?style=flat-square" alt="MEDIUM" /></td>
+      <td align="center"><code>TBD (0)</code></td>
+      <td>Pending Exploitation Verification</td>
+    </tr>
+    <tr>
+      <td><strong>Low</strong></td>
+      <td><img src="https://img.shields.io/badge/LOW-2563EB?style=flat-square" alt="LOW" /></td>
+      <td align="center"><code>TBD (0)</code></td>
+      <td>Pending Exploitation Verification</td>
+    </tr>
+    <tr>
+      <td><strong>Informational</strong></td>
+      <td><img src="https://img.shields.io/badge/INFO-4B5563?style=flat-square" alt="INFO" /></td>
+      <td align="center"><code>TBD (0)</code></td>
+      <td>Pending Exploitation Verification</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td colspan="2"><strong>Overall Engagement Risk Rating</strong></td>
+      <td colspan="2"><img src="https://img.shields.io/badge/STATUS-ASSESSMENT%20IN%20PROGRESS-374151?style=flat-square" alt="ASSESSMENT IN PROGRESS" /></td>
+    </tr>
+  </tfoot>
+</table>
+
+### 1.3 Key Strengths Observed
+
+During baseline reconnaissance and unauthenticated API surface probing, the following positive defensive controls were observed:
+
+- **Default-Deny Gateway Authentication Enforcement (`HTTP 401`)**: Unauthenticated `GET` probes across 295 common API routes under `/identity/api/` and `/community/api/` uniformly triggered `HTTP 401 Unauthorized` responses with a standardized 49-byte body (`3 words, 2 lines`). No unauthenticated administrative, Swagger/OpenAPI documentation (`/api-docs`, `/apidocs/swagger.json`, `/openapi.json`), or diagnostic endpoints were exposed over the tested paths.
+- **Absence of Verbose Error Leakage**: Unauthenticated API probes did not disclose stack traces, internal framework banners, or backend database errors, and uniform response sizes (`49 bytes`) prevented unauthenticated route-existence inference via response length side-channels.
+- **Minimal Host Port Exposure & Internal Network Isolation**: Port scanning confirmed only the OpenResty web gateway (`8888/tcp`) and the MailHog inspection interface (`8025/tcp`) bound to `127.0.0.1`, while backend microservices (`crapi-identity`, `crapi-community`, `crapi-workshop`, `crapi-chatbot`) and data stores (`postgresdb`, `mongodb`, `chromadb`) remain isolated on the internal container network.
+
+---
+
+## 2. Assessment Scope & Methodology
+
+### 2.1 Target Architecture & Scope
+
+The engagement covers the containerized **Connected-Car Web & REST API Platform (crAPI)** operating in a grey-box context, where the assessor has visibility into the deployment topology alongside external black-box probing of exposed service interfaces.
+
+<table>
+  <thead>
+    <tr>
+      <th>Component</th>
+      <th>Host Binding / Port</th>
+      <th>Gateway Prefix / Role</th>
+      <th>Technology / Fingerprint</th>
+      <th>In Scope</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Web &amp; API Gateway</strong> (<code>crapi-web</code>)</td>
+      <td><code>127.0.0.1:8888/tcp</code></td>
+      <td><code>/</code> (Reverse Proxy &amp; SPA)</td>
+      <td>OpenResty <code>1.27.1.2</code></td>
+      <td align="center">Yes</td>
+    </tr>
+    <tr>
+      <td><strong>Mail Inspection Service</strong> (<code>mailhog</code>)</td>
+      <td><code>127.0.0.1:8025/tcp</code></td>
+      <td>Web Mail UI (OTP / Notifications)</td>
+      <td>Golang <code>net/http</code> server</td>
+      <td align="center">Yes</td>
+    </tr>
+    <tr>
+      <td><strong>Identity Microservice</strong> (<code>crapi-identity</code>)</td>
+      <td>Internal <code>8080/tcp</code></td>
+      <td><code>/identity</code></td>
+      <td>Proxied via <code>crapi-web</code></td>
+      <td align="center">Yes</td>
+    </tr>
+    <tr>
+      <td><strong>Community Microservice</strong> (<code>crapi-community</code>)</td>
+      <td>Internal <code>8087/tcp</code></td>
+      <td><code>/community</code></td>
+      <td>Proxied via <code>crapi-web</code></td>
+      <td align="center">Yes</td>
+    </tr>
+    <tr>
+      <td><strong>Workshop Microservice</strong> (<code>crapi-workshop</code>)</td>
+      <td>Internal <code>8000/tcp</code></td>
+      <td><code>/workshop</code></td>
+      <td>Proxied via <code>crapi-web</code></td>
+      <td align="center">Yes</td>
+    </tr>
+  </tbody>
+</table>
+
+### 2.2 Standards & Testing Methodology
+
+Testing activities are structured in alignment with the following industry frameworks:
+
+- **NIST SP 800-115** (*Technical Guide to Information Security Testing and Assessment*): Structured discovery, enumeration, vulnerability validation, and reporting lifecycle.
+- **OWASP API Security Top 10 (2023)**: Focused evaluation of Broken Object Level Authorization (API1), Broken Authentication (API2), Broken Object Property Level Authorization (API3), Unrestricted Resource Consumption (API4), Broken Function Level Authorization (API5), Server-Side Request Forgery (API7), Security Misconfiguration (API8), and Improper Inventory Management (API9).
+- **OWASP Top 10 (2021)**: Coverage of injection flaws, cryptographic failures, insecure design, and access control weaknesses across the web tier.
+- **MITRE CWE**: Root-cause classification of all identified weaknesses for engineering remediation mapping.
+
+#### Execution Workflow
+
+1. **Service Discovery & Fingerprinting**: Identify active TCP ports, application server banners, and reverse-proxy routing topologies.
+2. **API Surface Enumeration & Baseline Calibration**: Perform wordlist-driven endpoint discovery (`wordlists/api-words.txt`) with response-size calibration to eliminate gateway catch-all false positives.
+3. **Authenticated Assessment & Exploitation**: Obtain authenticated user contexts (stored locally in `evidence/session-tokens.txt`, excluded from version control) to evaluate authorization boundaries, token handling, and business logic across `/identity`, `/workshop`, and `/community`.
+4. **Validation, Impact Analysis & Reporting**: Document reproducible proof-of-concept evidence in `evidence/02-findings/` and prioritize remediation actions by risk.
+
+---
+
+## 3. Attack Surface & Reconnaissance Summary
+
+### 3.1 Exposed Ports & Service Fingerprinting
+
+Active service and version detection was performed against the target host using Nmap (`7.98`) at `2026-11-27 10:29 +0530`:
+
+```bash
+nmap -sV -p 8025,8888 localhost
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Port / Protocol</th>
+      <th>State</th>
+      <th>Service</th>
+      <th>Observed Nmap Version Banner</th>
+      <th>Mapped Application Component</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>8025/tcp</code></td>
+      <td><code>open</code></td>
+      <td><code>http</code></td>
+      <td><code>Golang net/http server (Go-IPFS json-rpc or InfluxDB API)</code></td>
+      <td><code>mailhog</code> (Test SMTP/Web Mail UI)</td>
+    </tr>
+    <tr>
+      <td><code>8888/tcp</code></td>
+      <td><code>open</code></td>
+      <td><code>http</code></td>
+      <td><code>OpenResty web app server 1.27.1.2</code></td>
+      <td><code>crapi-web</code> (Primary Web &amp; API Gateway)</td>
+    </tr>
+  </tbody>
+</table>
+
+- **Scan Telemetry**: Host `127.0.0.1` confirmed up with `0.000012s` latency; 1 host scanned in `6.16 seconds` (`::1` not scanned).
+
+<details>
+<summary><strong>Evidence 3.1:</strong> Nmap Service &amp; Version Detection Output (<code>01-nmap-service-enumeration.png</code>)</summary>
+
+<br />
+
+![Nmap Service Enumeration](../evidence/01-reconnaissance/01-nmap-service-enumeration.png)
+
+</details>
+
+### 3.2 Microservice Routing Architecture
+
+All client-facing API traffic enters through the OpenResty reverse proxy on port `8888/tcp`, which routes requests to internal backend services based on URI path prefixes:
+
+| Gateway URI Prefix | Target Backend Service | Internal Port | Primary Functional Domain |
+| :--- | :--- | :---: | :--- |
+| `/identity/*` | `crapi-identity` | `8080` | Registration, authentication, JWT issuance, user profile & vehicle identity |
+| `/workshop/*` | `crapi-workshop` | `8000` | Mechanic service requests, parts shop, orders, and coupon workflows |
+| `/community/*` | `crapi-community` | `8087` | Community forum posts, comments, and vehicle owner interactions |
+
+### 3.3 Endpoint Fuzzing & False-Positive Filtering Methodology
+
+To map unauthenticated API endpoints beneath the gateway prefixes, `ffuf` (`v2.1.0-dev`) was executed against `/identity/api/FUZZ` and `/community/api/FUZZ` using the curated 295-entry wordlist (`wordlists/api-words.txt`).
+
+#### Step A: Unfiltered Baseline Enumeration (`/identity/api/FUZZ`)
+
+```bash
+ffuf -u http://localhost:8888/identity/api/FUZZ -w wordlists/api-words.txt -mc 200,401,403,405
+```
+
+- **Configuration**: Method `GET`, Threads `40`, Timeout `10s`, Follow Redirects `false`, Calibration `false`, Status Matcher `200,401,403,405`.
+- **Observation**: All `295/295` candidate paths completed in `0:00:01` (`222 req/sec`, `0` errors) and matched `HTTP 401` with identical response metrics: **`Size: 49`, `Words: 3`, `Lines: 2`**.
+- **Analytical Conclusion**: Because the gateway/authentication filter returns a uniform 49-byte `401 Unauthorized` response for every unmatched or unauthenticated path under `/identity/api/`, status-code matching alone produces a 100% false-positive rate (e.g., flagging non-existent routes alongside valid paths such as `api/auth/logout`, `api/api-docs`, `openapi.json`, and `api/v4/users`).
+
+<details>
+<summary><strong>Evidence 3.2:</strong> Unfiltered <code>ffuf</code> Run Showing Uniform 49-Byte 401 Baseline (<code>02-ffuf-identity-unfiltered-401-baseline.png</code>)</summary>
+
+<br />
+
+![ffuf Unfiltered 401 Baseline](../evidence/01-reconnaissance/02-ffuf-identity-unfiltered-401-baseline.png)
+
+</details>
+
+<details>
+<summary><strong>Evidence 3.3:</strong> Completion Summary of Unfiltered <code>ffuf</code> Enumeration — 295/295 Requests (<code>03-ffuf-identity-unfiltered-summary.png</code>)</summary>
+
+<br />
+
+![ffuf Unfiltered Summary](../evidence/01-reconnaissance/03-ffuf-identity-unfiltered-summary.png)
+
+</details>
+
+#### Step B: Response-Size Calibration (`-fs 49`)
+
+To suppress the catch-all 49-byte `401` signature and isolate any genuinely anomalous endpoints, `ffuf` was re-executed with size filtering (`-fs 49`) across both `/identity/api/` and `/community/api/`:
+
+```bash
+ffuf -u http://localhost:8888/identity/api/FUZZ -w wordlists/api-words.txt -mc 200,401,403,405 -fs 49
+ffuf -u http://localhost:8888/community/api/FUZZ -w wordlists/api-words.txt -mc 200,401,403,405 -fs 49
+```
+
+- **Result**: Both scans completed `295/295` requests (`0` errors) with **zero** non-49-byte responses returned.
+- **Next Operational Action**: Unauthenticated dictionary fuzzing confirms that gateway-level `401` gating prevents blind route enumeration on these prefixes. Further endpoint discovery requires authenticated JWT session headers and client-side SPA/OpenAPI traffic inspection.
+
+<details>
+<summary><strong>Evidence 3.4:</strong> Size-Filtered <code>ffuf</code> Enumeration (<code>-fs 49</code>) Across Identity &amp; Community Prefixes (<code>04-ffuf-size-filtered-enumeration.png</code>)</summary>
+
+<br />
+
+![ffuf Size-Filtered Enumeration](../evidence/01-reconnaissance/04-ffuf-size-filtered-enumeration.png)
+
+</details>
+
+---
+
+## 4. Detailed Technical Findings
+
+> *This section contains the structured findings register and standardized reporting template for confirmed vulnerabilities. Confirmed evidence artifacts will be archived in `evidence/02-findings/`.*
+
+### 4.1 Findings Register
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Finding Title</th>
+      <th>Severity</th>
+      <th>OWASP API / CWE</th>
+      <th>Affected Endpoint</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>CRAPI-001</code></td>
+      <td><em>[Placeholder — Pending Confirmed Finding]</em></td>
+      <td><img src="https://img.shields.io/badge/PENDING-6B7280?style=flat-square" alt="PENDING" /></td>
+      <td><code>API1:2023 / CWE-639</code></td>
+      <td><code>TBD</code></td>
+      <td>Template</td>
+    </tr>
+    <tr>
+      <td><code>CRAPI-002</code></td>
+      <td><em>[Placeholder — Pending Confirmed Finding]</em></td>
+      <td><img src="https://img.shields.io/badge/PENDING-6B7280?style=flat-square" alt="PENDING" /></td>
+      <td><code>API2:2023 / CWE-287</code></td>
+      <td><code>TBD</code></td>
+      <td>Template</td>
+    </tr>
+  </tbody>
+</table>
+
+### 4.2 Technical Finding Template
+
+<!-- Duplicate this template block for each confirmed vulnerability -->
+
+<div align="left">
+
+#### `[CRAPI-XXX]` [Vulnerability Title]
+
+<table>
+  <tbody>
+    <tr>
+      <td><strong>Severity</strong></td>
+      <td><img src="https://img.shields.io/badge/SEVERITY-PENDING-6B7280?style=flat-square" alt="SEVERITY PENDING" /></td>
+      <td><strong>CVSS v3.1 Score</strong></td>
+      <td><code>0.0 (Vector TBD)</code></td>
+    </tr>
+    <tr>
+      <td><strong>OWASP Mapping</strong></td>
+      <td><code>OWASP API Security Top 10 — APIX:2023</code></td>
+      <td><strong>MITRE CWE</strong></td>
+      <td><code>CWE-XXX</code></td>
+    </tr>
+    <tr>
+      <td><strong>Affected Component</strong></td>
+      <td><code>[Service / Microservice]</code></td>
+      <td><strong>Affected Endpoint</strong></td>
+      <td><code>[METHOD /prefix/api/endpoint]</code></td>
+    </tr>
+  </tbody>
+</table>
+
+</div>
+
+- **Description**: Concise technical explanation of the flaw, root cause, and broken control.
+- **Business & Security Impact**: Concrete impact to confidentiality, integrity, availability, or vehicle/customer data.
+- **Steps to Reproduce**:
+  1. Authenticate as a standard user and capture the session token.
+  2. Issue the crafted HTTP request to the affected endpoint.
+  3. Observe unauthorized data exposure or state modification.
+
+<details>
+<summary><strong>Proof of Concept &amp; Evidence:</strong> Request/Response Capture &amp; Screenshot Reference</summary>
+
+```http
+GET /path/to/endpoint HTTP/1.1
+Host: localhost:8888
+Authorization: Bearer <REDACTED_JWT>
+```
+
+*Attach screenshot from `../evidence/02-findings/<filename>.png` once captured.*
+
+</details>
+
+- **Remediation Recommendation**: Actionable engineering fix (code-level control, authorization check, or configuration hardening) and verification criteria.
+
+---
+
+## 5. Remediation Roadmap
+
+> *Upon confirmation of findings in Section 4, each vulnerability will be mapped to a prioritized remediation horizon below.*
+
+<table>
+  <thead>
+    <tr>
+      <th>Priority Horizon</th>
+      <th>Target SLA</th>
+      <th>Associated Severities</th>
+      <th>Finding IDs</th>
+      <th>Recommended Engineering Focus</th>
+      <th>Verification Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Immediate</strong></td>
+      <td><code>0–7 Days</code></td>
+      <td><img src="https://img.shields.io/badge/CRITICAL-B91C1C?style=flat-square" alt="CRITICAL" /></td>
+      <td><code>TBD</code></td>
+      <td>Hotfix authentication bypasses, critical object-level authorization flaws, and exposed administrative actions.</td>
+      <td>Pending Findings</td>
+    </tr>
+    <tr>
+      <td><strong>Short-Term</strong></td>
+      <td><code>8–30 Days</code></td>
+      <td><img src="https://img.shields.io/badge/HIGH-EA580C?style=flat-square" alt="HIGH" /></td>
+      <td><code>TBD</code></td>
+      <td>Enforce strict ownership validation, property-level allowlists, and token/secret hardening across microservices.</td>
+      <td>Pending Findings</td>
+    </tr>
+    <tr>
+      <td><strong>Medium-Term</strong></td>
+      <td><code>31–60 Days</code></td>
+      <td><img src="https://img.shields.io/badge/MEDIUM-D97706?style=flat-square" alt="MEDIUM" /></td>
+      <td><code>TBD</code></td>
+      <td>Implement rate limiting, tighten CORS/security headers at the OpenResty gateway, and remediate business-logic edge cases.</td>
+      <td>Pending Findings</td>
+    </tr>
+    <tr>
+      <td><strong>Long-Term</strong></td>
+      <td><code>61–90 Days</code></td>
+      <td><img src="https://img.shields.io/badge/LOW%20%2F%20INFO-2563EB?style=flat-square" alt="LOW / INFO" /></td>
+      <td><code>TBD</code></td>
+      <td>API inventory governance, automated SAST/DAST regression checks in CI/CD, and security logging enhancements.</td>
+      <td>Pending Findings</td>
+    </tr>
+  </tbody>
+</table>

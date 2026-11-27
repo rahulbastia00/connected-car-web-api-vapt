@@ -1,0 +1,6 @@
+# Sensitive engagement tokens & credentials
+evidence/session-tokens.txt
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
