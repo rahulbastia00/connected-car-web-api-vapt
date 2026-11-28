@@ -5,7 +5,7 @@
 ### Connected-Car Web & REST API Platform (crAPI)
 
 **Engagement Classification:** Confidential — Grey-Box Security Assessment  
-**Assessment Date:** November 27, 2026  
+**Assessment Date:** November 27–28, 2026  
 **Target Environment:** Local Containerized Deployment (`127.0.0.1`)  
 **Standards Alignment:** OWASP Top 10 (2021) · OWASP API Security Top 10 (2023) · NIST SP 800-115 · MITRE CWE
 
@@ -35,11 +35,11 @@
     </tr>
     <tr>
       <td><strong>Report Status</strong></td>
-      <td>Authenticated API Testing In Progress · 1 Critical, 3 High, 1 Medium &amp; 2 Informational Findings Confirmed</td>
+      <td>Authenticated API &amp; Automated DAST Testing Complete · 1 Critical, 3 High, 2 Medium, 1 Low &amp; 2 Informational Findings Confirmed</td>
     </tr>
     <tr>
       <td><strong>Evidence Repository</strong></td>
-      <td><code>evidence/01-reconnaissance/</code> · <code>evidence/02-findings/</code></td>
+      <td><code>evidence/01-reconnaissance/</code> · <code>evidence/02-findings/</code> · <code>evidence/zap-scan-report.html</code></td>
     </tr>
   </tbody>
 </table>
@@ -62,11 +62,11 @@
 
 A formal grey-box Vulnerability Assessment and Penetration Testing (VAPT) engagement is being conducted against the **Connected-Car Web & REST API Platform (crAPI)**. The objective of this assessment is to evaluate the security posture of the platform's public-facing web gateway, backend microservice routing layer, authentication and authorization controls, and supporting REST API endpoints against industry-recognized threat models.
 
-Initial network discovery, service fingerprinting, and unauthenticated API endpoint enumeration have been completed against the target host, and authenticated API security testing is actively underway. To date, **1 Critical-severity vulnerability** (`CRAPI-004`: Full-Read Server-Side Request Forgery in Mechanic Contact API), **3 High-severity vulnerabilities** (`CRAPI-002`: Broken Object Level Authorization in Vehicle Location API; `CRAPI-003`: Mass Assignment / Order Status Manipulation in Shop Orders API; `CRAPI-005`: Broken Function Level Authorization on Admin Video Deletion Endpoint), **1 Medium-severity vulnerability** (`CRAPI-001`: Excessive Data Exposure via Community Posts API), and **2 Informational observations** (`INFO-001`: 7-day unrevokable RS256 JWT lifetime; `INFO-002`: wildcard `access-control-allow-origin: *` CORS header) have been confirmed and documented alongside the verified attack surface and baseline controls.
+Initial network discovery, service fingerprinting, unauthenticated API endpoint enumeration, automated Dynamic Application Security Testing (DAST) via OWASP ZAP (`v2.17.0`) with manual false-positive triage, and authenticated API penetration testing have been completed against the target host. Across the assessment, **1 Critical-severity vulnerability** (`CRAPI-004`: Full-Read Server-Side Request Forgery in Mechanic Contact API), **3 High-severity vulnerabilities** (`CRAPI-002`: Broken Object Level Authorization in Vehicle Location API; `CRAPI-003`: Mass Assignment / Order Status Manipulation in Shop Orders API; `CRAPI-005`: Broken Function Level Authorization on Admin Video Deletion Endpoint), **2 Medium-severity vulnerabilities** (`CRAPI-001`: Excessive Data Exposure via Community Posts API; `CRAPI-006`: Missing HTTP Security Headers across Gateway and Static Assets), **1 Low-severity vulnerability** (`CRAPI-007`: Web Server Version Disclosure via `Server: openresty/1.27.1.2`), and **2 Informational observations** (`INFO-001`: 7-day unrevokable RS256 JWT lifetime; `INFO-002`: wildcard `access-control-allow-origin: *` CORS header) — totaling **3 Low/Informational** items — have been confirmed and documented alongside the verified attack surface and baseline controls.
 
 ### 1.2 Overall Risk Posture (Summary Matrix)
 
-> *Note: The risk metrics below reflect findings confirmed during authenticated API testing to date and will be updated as remaining microservice workflows are evaluated.*
+> *Note: The risk metrics below consolidate confirmed findings from authenticated grey-box API testing and manually triaged automated DAST scanning (`evidence/zap-scan-report.html`).*
 
 <table>
   <thead>
@@ -93,26 +93,26 @@ Initial network discovery, service fingerprinting, and unauthenticated API endpo
     <tr>
       <td><strong>Medium</strong></td>
       <td><img src="https://img.shields.io/badge/MEDIUM-D97706?style=flat-square" alt="MEDIUM" /></td>
-      <td align="center"><code>1</code></td>
-      <td>Confirmed (<code>CRAPI-001</code>)</td>
+      <td align="center"><code>2</code></td>
+      <td>Confirmed (<code>CRAPI-001</code>, <code>CRAPI-006</code>)</td>
     </tr>
     <tr>
       <td><strong>Low</strong></td>
       <td><img src="https://img.shields.io/badge/LOW-2563EB?style=flat-square" alt="LOW" /></td>
-      <td align="center"><code>0</code></td>
-      <td>Pending Additional Testing</td>
+      <td align="center"><code>1</code></td>
+      <td>Confirmed (<code>CRAPI-007</code>)</td>
     </tr>
     <tr>
       <td><strong>Informational</strong></td>
       <td><img src="https://img.shields.io/badge/INFO-4B5563?style=flat-square" alt="INFO" /></td>
       <td align="center"><code>2</code></td>
-      <td>Observed (7-Day Unrevokable RS256 JWT Lifetime; Wildcard <code>access-control-allow-origin: *</code> CORS Header)</td>
+      <td>Observed (<code>INFO-001</code>, <code>INFO-002</code> — 7-Day Unrevokable RS256 JWT Lifetime; Wildcard <code>access-control-allow-origin: *</code> CORS Header)</td>
     </tr>
   </tbody>
   <tfoot>
     <tr>
       <td colspan="2"><strong>Overall Engagement Risk Rating</strong></td>
-      <td colspan="2"><img src="https://img.shields.io/badge/CRITICAL-B91C1C?style=flat-square" alt="CRITICAL" /> <img src="https://img.shields.io/badge/ASSESSMENT%20IN%20PROGRESS-374151?style=flat-square" alt="ASSESSMENT IN PROGRESS" /></td>
+      <td colspan="2"><img src="https://img.shields.io/badge/CRITICAL-B91C1C?style=flat-square" alt="CRITICAL" /> <img src="https://img.shields.io/badge/1%20CRIT%20%7C%203%20HIGH%20%7C%202%20MED%20%7C%203%20LOW%2FINFO-374151?style=flat-square" alt="1 CRIT | 3 HIGH | 2 MED | 3 LOW/INFO" /></td>
     </tr>
   </tfoot>
 </table>
@@ -316,7 +316,7 @@ ffuf -u http://localhost:8888/community/api/FUZZ -w wordlists/api-words.txt -mc 
 
 ## 4. Detailed Technical Findings
 
-> *This section documents confirmed technical vulnerabilities and security observations identified during authenticated assessment. Supporting evidence artifacts are archived in `evidence/02-findings/`.*
+> *This section documents confirmed technical vulnerabilities and security observations identified during authenticated API assessment and manually triaged automated DAST scanning (`evidence/zap-scan-report.html`). Supporting evidence artifacts are archived in `evidence/02-findings/`.*
 
 ### 4.1 Findings Register
 
@@ -326,7 +326,7 @@ ffuf -u http://localhost:8888/community/api/FUZZ -w wordlists/api-words.txt -mc 
       <th>ID</th>
       <th>Finding Title</th>
       <th>Severity</th>
-      <th>OWASP API / CWE</th>
+      <th>OWASP / CWE</th>
       <th>Affected Endpoint</th>
       <th>Status</th>
     </tr>
@@ -370,6 +370,22 @@ ffuf -u http://localhost:8888/community/api/FUZZ -w wordlists/api-words.txt -mc 
       <td><img src="https://img.shields.io/badge/MEDIUM-D97706?style=flat-square" alt="MEDIUM" /></td>
       <td><code>API3:2023 / CWE-359</code></td>
       <td><code>GET /community/api/v2/community/posts/recent</code></td>
+      <td>Confirmed</td>
+    </tr>
+    <tr>
+      <td><code>CRAPI-006</code></td>
+      <td><a href="#crapi-006-missing-http-security-headers-csp-x-frame-options-x-content-type-options">Missing HTTP Security Headers (CSP, X-Frame-Options, X-Content-Type-Options)</a></td>
+      <td><img src="https://img.shields.io/badge/MEDIUM-D97706?style=flat-square" alt="MEDIUM" /></td>
+      <td><code>A05:2021 / CWE-693, CWE-1021</code></td>
+      <td><code>GET http://localhost:8888/</code> &amp; Static Assets</td>
+      <td>Confirmed</td>
+    </tr>
+    <tr>
+      <td><code>CRAPI-007</code></td>
+      <td><a href="#crapi-007-web-server-version-disclosure-openresty12712">Web Server Version Disclosure (<code>openresty/1.27.1.2</code>)</a></td>
+      <td><img src="https://img.shields.io/badge/LOW-2563EB?style=flat-square" alt="LOW" /></td>
+      <td><code>A05:2021 / CWE-497</code></td>
+      <td>System-Wide HTTP Responses (<code>Server</code> Header)</td>
       <td>Confirmed</td>
     </tr>
     <tr>
@@ -856,6 +872,129 @@ Content-Length: 59
 
 <div align="left">
 
+#### `[CRAPI-006]` Missing HTTP Security Headers (CSP, X-Frame-Options, X-Content-Type-Options)
+
+<table>
+  <tbody>
+    <tr>
+      <td><strong>Severity</strong></td>
+      <td><img src="https://img.shields.io/badge/MEDIUM-D97706?style=flat-square" alt="MEDIUM" /></td>
+      <td><strong>CVSS v3.1 Score</strong></td>
+      <td><code>5.4 (AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N)</code></td>
+    </tr>
+    <tr>
+      <td><strong>OWASP Mapping</strong></td>
+      <td><code>OWASP A05:2021 — Security Misconfiguration</code></td>
+      <td><strong>MITRE CWE</strong></td>
+      <td><code>CWE-693 (Protection Mechanism Failure) &amp; CWE-1021 (Improper Restriction of Rendered UI Layers or Frames)</code></td>
+    </tr>
+    <tr>
+      <td><strong>Affected Component</strong></td>
+      <td><code>crapi-web</code> (OpenResty Reverse Proxy &amp; React SPA)</td>
+      <td><strong>Affected Endpoint</strong></td>
+      <td><code>GET http://localhost:8888/</code> and static frontend assets</td>
+    </tr>
+  </tbody>
+</table>
+
+</div>
+
+- **Description & Impact**: Automated DAST analysis via OWASP ZAP (`v2.17.0`, generated `2026-11-28 14:54:31`) identified missing `Content-Security-Policy` (CSP), `X-Frame-Options` (`frame-ancestors`), and `X-Content-Type-Options: nosniff` headers across primary web gateway responses (`http://localhost:8888/`, `/sitemap.xml`, `/images/favicon.ico`, `/images/logo192.png`, `/manifest.json`, and `/robots.txt`). Although isolated API responses (such as `DELETE /identity/api/v2/admin/videos/1`) emit `X-Frame-Options: DENY`, omitting these browser-enforced defense-in-depth headers on the primary web gateway and static assets increases susceptibility to clickjacking (UI redressing), MIME-type sniffing, and cross-site script injection if client-side injection vectors emerge.
+- **False-Positive Triage & DAST Coverage Note**:
+  - **`.env Information Leak` Eliminated as False Positive**: OWASP ZAP (`Plugin ID 40034`) raised a Medium alert for `GET http://localhost:8888/.env` based solely on an `HTTP/1.1 200 OK` status code. Manual verification confirmed this is a **False Positive** caused by the React SPA catch-all fallback routing in OpenResty returning the standard `index.html` shell (`200 OK`, `text/html`) for non-existent paths rather than exposing environment credentials.
+  - **Non-Sensitive Frontend Build Artifacts**: Automated alerts for `Timestamp Disclosure - Unix` (`Plugin ID 10096`, values `1540483477` and `1597334677`) and `Information Disclosure - Suspicious Comments` (`Plugin ID 10027`, `\bBUG\b` regex match in `/static/js/main.8c78208c.js`) were manually inspected and confirmed to originate from standard minified React/SVG bundle code rather than sensitive secrets or backend source comments. Informational alerts (`Modern Web Application`, `User Agent Fuzzer`) were likewise verified as non-exploitable telemetry.
+  - **Limitation of Unauthenticated DAST vs. Manual API Testing**: OWASP ZAP's unauthenticated spider discovered only **8 `GET` endpoints** (`100% GET`, `83% 4xx` responses) and reported **0 High-severity** alerts. Because unauthenticated DAST crawling cannot supply valid RS256 Bearer JWTs, drive multi-step authenticated SPA workflows, or reason about semantic authorization and server-side state transitions, it completely missed the critical and high-severity API business-logic flaws (`CRAPI-001` through `CRAPI-005`), underscoring the necessity of manual authenticated grey-box testing.
+- **Steps to Reproduce**:
+  1. Execute an automated OWASP ZAP (`v2.17.0`) baseline/standard scan against `http://localhost:8888` and export the HTML report (`evidence/zap-scan-report.html`).
+  2. Inspect HTTP response headers for `GET http://localhost:8888/` and static assets (`/images/favicon.ico`, `/manifest.json`, `/sitemap.xml`) and confirm the absence of `Content-Security-Policy`, `X-Frame-Options`, and `X-Content-Type-Options: nosniff`.
+  3. Manually request `GET http://localhost:8888/.env` to verify the SPA HTML fallback (`HTTP/1.1 200 OK` serving `index.html`) and eliminate the automated `.env Information Leak` false positive.
+
+<details>
+<summary><strong>Proof of Concept &amp; Evidence:</strong> OWASP ZAP DAST Scan Summary, Alert Triage &amp; Raw HTML Report (<code>finding-06-zap-dast-scan-summary.png</code>, <code>finding-06-zap-dast-alerts-triage.png</code>, <code>zap-scan-report.html</code>)</summary>
+
+**Confirmed ZAP Security Header Alerts (`evidence/zap-scan-report.html`):**
+
+| ZAP Plugin ID | Alert Name | ZAP Risk | Triaged Disposition | Affected Scope |
+| :---: | :--- | :---: | :--- | :--- |
+| `10038` | Content Security Policy (CSP) Header Not Set | Medium | **Confirmed (`CRAPI-006`)** | `http://localhost:8888`, `/sitemap.xml` |
+| `10020` | Missing Anti-clickjacking Header (`X-Frame-Options` / `frame-ancestors`) | Medium | **Confirmed (`CRAPI-006`)** | `http://localhost:8888` |
+| `10021` | `X-Content-Type-Options` Header Missing | Low | **Confirmed (`CRAPI-006`)** | Systemic (SPA root &amp; static assets) |
+| `40034` | `.env Information Leak` (`http://localhost:8888/.env`) | Medium | **False Positive** (SPA `200 OK` HTML fallback) | `/.env` |
+| `10096` / `10027` | `Timestamp Disclosure - Unix` / `Suspicious Comments` | Low / Info | **Triaged — Non-Sensitive** (Minified JS bundle) | `/static/js/main.8c78208c.js` |
+
+<br />
+
+- **Raw Supporting Scan Output:** [zap-scan-report.html](../evidence/zap-scan-report.html)
+
+<br />
+
+![OWASP ZAP DAST Scan Report Summary](../evidence/02-findings/finding-06-zap-dast-scan-summary.png)
+
+<br />
+
+![OWASP ZAP Alerts Table and False-Positive Triage Detail](../evidence/02-findings/finding-06-zap-dast-alerts-triage.png)
+
+</details>
+
+- **Remediation Recommendation**: Configure the OpenResty/Nginx reverse proxy (`crapi-web`) to inject `Content-Security-Policy` (e.g., `default-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none';`), `X-Frame-Options: DENY`, and `X-Content-Type-Options: nosniff` across all HTTP responses (including static assets and SPA fallback routes) using `add_header ... always;` directives.
+
+---
+
+<div align="left">
+
+#### `[CRAPI-007]` Web Server Version Disclosure (`openresty/1.27.1.2`)
+
+<table>
+  <tbody>
+    <tr>
+      <td><strong>Severity</strong></td>
+      <td><img src="https://img.shields.io/badge/LOW-2563EB?style=flat-square" alt="LOW" /></td>
+      <td><strong>CVSS v3.1 Score</strong></td>
+      <td><code>3.7 (AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N)</code></td>
+    </tr>
+    <tr>
+      <td><strong>OWASP Mapping</strong></td>
+      <td><code>OWASP A05:2021 — Security Misconfiguration</code></td>
+      <td><strong>MITRE CWE</strong></td>
+      <td><code>CWE-497 (Exposure of Sensitive System Information to an Unauthorized Control Sphere)</code></td>
+    </tr>
+    <tr>
+      <td><strong>Affected Component</strong></td>
+      <td><code>crapi-web</code> (OpenResty Reverse Proxy)</td>
+      <td><strong>Affected Endpoint</strong></td>
+      <td>System-wide HTTP responses (<code>Server</code> response header)</td>
+    </tr>
+  </tbody>
+</table>
+
+</div>
+
+- **Description & Impact**: The reverse proxy exposes its exact software distribution and version (`Server: openresty/1.27.1.2`) in system-wide HTTP responses—confirmed as a systemic alert by OWASP ZAP (`Plugin ID 10036`) across static resources (`/images/favicon.ico`, `/images/logo192.png`, `/manifest.json`, `/robots.txt`, `/sitemap.xml`) as well as authenticated API responses (`CRAPI-003`, `CRAPI-005`). Exposing exact server product and version banners simplifies attacker reconnaissance and enables targeted CVE matching against specific OpenResty/Nginx builds.
+- **Steps to Reproduce**:
+  1. Issue an HTTP `GET` request to any gateway route or static asset on `http://localhost:8888/` (e.g., `curl -I http://localhost:8888/robots.txt`).
+  2. Inspect the `Server` HTTP response header and observe `Server: openresty/1.27.1.2`.
+
+<details>
+<summary><strong>Proof of Concept &amp; Evidence:</strong> Observed <code>Server</code> Response Header &amp; ZAP Plugin ID <code>10036</code> (<code>zap-scan-report.html</code>)</summary>
+
+**Observed HTTP Response Header (`Server: openresty/1.27.1.2`):**
+
+```http
+HTTP/1.1 200 OK
+Server: openresty/1.27.1.2
+Content-Type: application/json
+```
+
+- **Supporting DAST Evidence:** Systemic alert (`Plugin ID 10036 — Server Leaks Version Information via "Server" HTTP Response Header Field`) documented in [zap-scan-report.html](../evidence/zap-scan-report.html) and [finding-06-zap-dast-alerts-triage.png](../evidence/02-findings/finding-06-zap-dast-alerts-triage.png).
+
+</details>
+
+- **Remediation Recommendation**: Set `server_tokens off;` in the OpenResty/Nginx `http` or `server` configuration block to suppress exact version banners, and optionally remove or normalize the `Server` header using `more_clear_headers Server;` (`headers-more-nginx-module`).
+
+---
+
+<div align="left">
+
 #### `[INFO-001]` Extended 7-Day Unrevokable RS256 JWT Lifetime
 
 <table>
@@ -1015,17 +1154,17 @@ Authorization: Bearer <REDACTED_JWT>
       <td><strong>Medium-Term</strong></td>
       <td><code>31–60 Days</code></td>
       <td><img src="https://img.shields.io/badge/MEDIUM-D97706?style=flat-square" alt="MEDIUM" /></td>
-      <td><code>CRAPI-001</code></td>
-      <td>Enforce strict response DTO / serializer allowlisting on <code>GET /community/api/v2/community/posts/recent</code> so only <code>nickname</code> and <code>profile_pic_url</code> are serialized to clients.</td>
+      <td><code>CRAPI-001</code>, <code>CRAPI-006</code></td>
+      <td>Enforce strict response DTO / serializer allowlisting on <code>GET /community/api/v2/community/posts/recent</code> so only <code>nickname</code> and <code>profile_pic_url</code> are serialized, and configure OpenResty/Nginx to emit <code>Content-Security-Policy</code>, <code>X-Frame-Options: DENY</code>, and <code>X-Content-Type-Options: nosniff</code> across all responses.</td>
       <td>Open — Remediation Pending</td>
     </tr>
     <tr>
       <td><strong>Long-Term</strong></td>
       <td><code>61–90 Days</code></td>
       <td><img src="https://img.shields.io/badge/LOW%20%2F%20INFO-2563EB?style=flat-square" alt="LOW / INFO" /></td>
-      <td><code>INFO-001</code>, <code>INFO-002</code></td>
-      <td>Shorten 7-day RS256 JWT lifetime with server-side revocation, replace wildcard CORS (<code>*</code>) with an explicit origin allowlist, and embed API contract/RBAC regression checks in CI/CD.</td>
-      <td>Open — Advisory</td>
+      <td><code>CRAPI-007</code>, <code>INFO-001</code>, <code>INFO-002</code></td>
+      <td>Enable <code>server_tokens off;</code> in OpenResty/Nginx to suppress version banners, shorten 7-day RS256 JWT lifetime with server-side revocation, replace wildcard CORS (<code>*</code>) with an explicit origin allowlist, and embed API contract/RBAC regression checks in CI/CD.</td>
+      <td>Open — Remediation / Advisory</td>
     </tr>
   </tbody>
 </table>
@@ -1082,6 +1221,22 @@ Authorization: Bearer <REDACTED_JWT>
       <td><img src="https://img.shields.io/badge/MEDIUM-D97706?style=flat-square" alt="MEDIUM" /></td>
       <td><code>31–60 Days</code></td>
       <td>Enforce a strict response DTO / serializer on <code>GET /community/api/v2/community/posts/recent</code> so only <code>nickname</code> and <code>profile_pic_url</code> are returned, removing <code>email</code>, <code>authorid</code>, and <code>vehicleid</code>.</td>
+      <td>Open</td>
+    </tr>
+    <tr>
+      <td><code>CRAPI-006</code></td>
+      <td>Missing HTTP Security Headers (CSP, X-Frame-Options, X-Content-Type-Options)</td>
+      <td><img src="https://img.shields.io/badge/MEDIUM-D97706?style=flat-square" alt="MEDIUM" /></td>
+      <td><code>31–60 Days</code></td>
+      <td>Configure OpenResty/Nginx (<code>crapi-web</code>) to inject <code>Content-Security-Policy</code>, <code>X-Frame-Options: DENY</code>, and <code>X-Content-Type-Options: nosniff</code> across all web gateway and static asset responses.</td>
+      <td>Open</td>
+    </tr>
+    <tr>
+      <td><code>CRAPI-007</code></td>
+      <td>Web Server Version Disclosure (<code>openresty/1.27.1.2</code>)</td>
+      <td><img src="https://img.shields.io/badge/LOW-2563EB?style=flat-square" alt="LOW" /></td>
+      <td><code>61–90 Days</code></td>
+      <td>Set <code>server_tokens off;</code> in the OpenResty/Nginx configuration to suppress exact software version banners from the <code>Server</code> HTTP response header.</td>
       <td>Open</td>
     </tr>
     <tr>
