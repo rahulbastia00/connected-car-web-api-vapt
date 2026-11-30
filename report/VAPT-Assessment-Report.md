@@ -31,11 +31,11 @@
     </tr>
     <tr>
       <td><strong>Primary Entry Points</strong></td>
-      <td>Web/API Gateway (<code>http://localhost:8888</code>) · Mail Service UI (<code>http://localhost:8025</code>)</td>
+      <td>Web/API Gateway (<code>http://localhost:8888</code>) · Mail Service UI (<code>http://localhost:8025</code>) · S3 Object Storage (<code>http://localhost:9000</code>)</td>
     </tr>
     <tr>
       <td><strong>Report Status</strong></td>
-      <td>Authenticated API &amp; Automated DAST Testing Complete · 1 Critical, 3 High, 2 Medium, 1 Low &amp; 2 Informational Findings Confirmed</td>
+      <td>Final Engagement Report · 1 Critical, 4 High, 2 Medium, 1 Low &amp; 2 Informational Findings Confirmed</td>
     </tr>
     <tr>
       <td><strong>Evidence Repository</strong></td>
@@ -60,13 +60,13 @@
 
 ### 1.1 Engagement Overview
 
-A formal grey-box Vulnerability Assessment and Penetration Testing (VAPT) engagement is being conducted against the **Connected-Car Web & REST API Platform (crAPI)**. The objective of this assessment is to evaluate the security posture of the platform's public-facing web gateway, backend microservice routing layer, authentication and authorization controls, and supporting REST API endpoints against industry-recognized threat models.
+A formal grey-box Vulnerability Assessment and Penetration Testing (VAPT) engagement was conducted against the **Connected-Car Web & REST API Platform (crAPI)** and its supporting object storage tier. The objective of this assessment was to evaluate the security posture of the public-facing web gateway, backend microservice routing layer, authentication and authorization controls, REST API endpoints, and cloud-compatible S3 document storage against industry-recognized threat models.
 
-Initial network discovery, service fingerprinting, unauthenticated API endpoint enumeration, automated Dynamic Application Security Testing (DAST) via OWASP ZAP (`v2.17.0`) with manual false-positive triage, and authenticated API penetration testing have been completed against the target host. Across the assessment, **1 Critical-severity vulnerability** (`CRAPI-004`: Full-Read Server-Side Request Forgery in Mechanic Contact API), **3 High-severity vulnerabilities** (`CRAPI-002`: Broken Object Level Authorization in Vehicle Location API; `CRAPI-003`: Mass Assignment / Order Status Manipulation in Shop Orders API; `CRAPI-005`: Broken Function Level Authorization on Admin Video Deletion Endpoint), **2 Medium-severity vulnerabilities** (`CRAPI-001`: Excessive Data Exposure via Community Posts API; `CRAPI-006`: Missing HTTP Security Headers across Gateway and Static Assets), **1 Low-severity vulnerability** (`CRAPI-007`: Web Server Version Disclosure via `Server: openresty/1.27.1.2`), and **2 Informational observations** (`INFO-001`: 7-day unrevokable RS256 JWT lifetime; `INFO-002`: wildcard `access-control-allow-origin: *` CORS header) — totaling **3 Low/Informational** items — have been confirmed and documented alongside the verified attack surface and baseline controls.
+Comprehensive network discovery, service fingerprinting, unauthenticated API endpoint enumeration, automated Dynamic Application Security Testing (DAST) via OWASP ZAP (`v2.17.0`) with manual false-positive triage, authenticated API penetration testing, and cloud storage access-control validation have been completed. Across the engagement, **1 Critical-severity vulnerability** (`CRAPI-004`: Full-Read Server-Side Request Forgery in Mechanic Contact API), **4 High-severity vulnerabilities** (`CRAPI-002`: Broken Object Level Authorization in Vehicle Location API; `CRAPI-003`: Mass Assignment / Order Status Manipulation in Shop Orders API; `CRAPI-005`: Broken Function Level Authorization on Admin Video Deletion Endpoint; `CRAPI-008`: Unauthenticated Cloud S3 Bucket Object Listing & Arbitrary File Exposure), **2 Medium-severity vulnerabilities** (`CRAPI-001`: Excessive Data Exposure via Community Posts API; `CRAPI-006`: Missing HTTP Security Headers across Gateway and Static Assets), **1 Low-severity vulnerability** (`CRAPI-007`: Web Server Version Disclosure via `Server: openresty/1.27.1.2`), and **2 Informational observations** (`INFO-001`: 7-day unrevokable RS256 JWT lifetime; `INFO-002`: wildcard `access-control-allow-origin: *` CORS header) have been confirmed and documented alongside the verified attack surface and baseline controls.
 
 ### 1.2 Overall Risk Posture (Summary Matrix)
 
-> *Note: The risk metrics below consolidate confirmed findings from authenticated grey-box API testing and manually triaged automated DAST scanning (`evidence/zap-scan-report.html`).*
+> *Note: The risk metrics below represent the final consolidated findings from authenticated grey-box API testing, manually triaged automated DAST scanning (`evidence/zap-scan-report.html`), and cloud S3 object storage testing.*
 
 <table>
   <thead>
@@ -87,8 +87,8 @@ Initial network discovery, service fingerprinting, unauthenticated API endpoint 
     <tr>
       <td><strong>High</strong></td>
       <td><img src="https://img.shields.io/badge/HIGH-EA580C?style=flat-square" alt="HIGH" /></td>
-      <td align="center"><code>3</code></td>
-      <td>Confirmed (<code>CRAPI-002</code>, <code>CRAPI-003</code>, <code>CRAPI-005</code>)</td>
+      <td align="center"><code>4</code></td>
+      <td>Confirmed (<code>CRAPI-002</code>, <code>CRAPI-003</code>, <code>CRAPI-005</code>, <code>CRAPI-008</code>)</td>
     </tr>
     <tr>
       <td><strong>Medium</strong></td>
@@ -112,7 +112,7 @@ Initial network discovery, service fingerprinting, unauthenticated API endpoint 
   <tfoot>
     <tr>
       <td colspan="2"><strong>Overall Engagement Risk Rating</strong></td>
-      <td colspan="2"><img src="https://img.shields.io/badge/CRITICAL-B91C1C?style=flat-square" alt="CRITICAL" /> <img src="https://img.shields.io/badge/1%20CRIT%20%7C%203%20HIGH%20%7C%202%20MED%20%7C%203%20LOW%2FINFO-374151?style=flat-square" alt="1 CRIT | 3 HIGH | 2 MED | 3 LOW/INFO" /></td>
+      <td colspan="2"><img src="https://img.shields.io/badge/CRITICAL-B91C1C?style=flat-square" alt="CRITICAL" /> <img src="https://img.shields.io/badge/1%20CRIT%20%7C%204%20HIGH%20%7C%202%20MED%20%7C%201%20LOW%20%7C%202%20INFO-374151?style=flat-square" alt="1 CRIT | 4 HIGH | 2 MED | 1 LOW | 2 INFO" /></td>
     </tr>
   </tfoot>
 </table>
@@ -177,6 +177,13 @@ The engagement covers the containerized **Connected-Car Web & REST API Platform 
       <td>Internal <code>8000/tcp</code></td>
       <td><code>/workshop</code></td>
       <td>Proxied via <code>crapi-web</code></td>
+      <td align="center">Yes</td>
+    </tr>
+    <tr>
+      <td><strong>Object Storage Service</strong> (S3-Compatible)</td>
+      <td><code>127.0.0.1:9000/tcp</code></td>
+      <td><code>/crapi-vehicle-docs/*</code> (Bucket Storage)</td>
+      <td><code>Server: Silo</code> (S3 REST XML API)</td>
       <td align="center">Yes</td>
     </tr>
   </tbody>
@@ -362,6 +369,14 @@ ffuf -u http://localhost:8888/community/api/FUZZ -w wordlists/api-words.txt -mc 
       <td><img src="https://img.shields.io/badge/HIGH-EA580C?style=flat-square" alt="HIGH" /></td>
       <td><code>API5:2023 / CWE-285</code></td>
       <td><code>DELETE /identity/api/v2/admin/videos/{videoId}</code></td>
+      <td>Confirmed</td>
+    </tr>
+    <tr>
+      <td><code>CRAPI-008</code></td>
+      <td><a href="#crapi-008-unauthenticated-cloud-s3-bucket-object-listing--arbitrary-file-exposure">Unauthenticated Cloud S3 Bucket Object Listing &amp; Arbitrary File Exposure</a></td>
+      <td><img src="https://img.shields.io/badge/HIGH-EA580C?style=flat-square" alt="HIGH" /></td>
+      <td><code>A01:2021 / CWE-284</code></td>
+      <td><code>GET http://localhost:9000/crapi-vehicle-docs/?list-type=2</code></td>
       <td>Confirmed</td>
     </tr>
     <tr>
@@ -995,6 +1010,101 @@ Content-Type: application/json
 
 <div align="left">
 
+#### `[CRAPI-008]` Unauthenticated Cloud S3 Bucket Object Listing & Arbitrary File Exposure
+
+<table>
+  <tbody>
+    <tr>
+      <td><strong>Severity</strong></td>
+      <td><img src="https://img.shields.io/badge/HIGH-EA580C?style=flat-square" alt="HIGH" /></td>
+      <td><strong>CVSS v3.1 Score</strong></td>
+      <td><code>7.5 (AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N)</code></td>
+    </tr>
+    <tr>
+      <td><strong>OWASP Mapping</strong></td>
+      <td><code>OWASP A01:2021 — Broken Access Control / Cloud Security Misconfiguration</code></td>
+      <td><strong>MITRE CWE</strong></td>
+      <td><code>CWE-284 (Improper Access Control)</code></td>
+    </tr>
+    <tr>
+      <td><strong>Affected Component</strong></td>
+      <td><code>S3-Compatible Object Storage</code> (<code>Server: Silo</code>)</td>
+      <td><strong>Affected Resource</strong></td>
+      <td><code>GET http://localhost:9000/crapi-vehicle-docs/?list-type=2</code> &amp; <code>GET http://localhost:9000/crapi-vehicle-docs/{objectKey}</code></td>
+    </tr>
+  </tbody>
+</table>
+
+</div>
+
+- **Description**: The vehicle document storage bucket (`crapi-vehicle-docs`) exposed on port `9000/tcp` is configured with an overly permissive anonymous read and list bucket policy. The S3 REST endpoint enforces neither AWS Signature Version 4 (`SigV4`) authentication nor private bucket ACLs on object enumeration (`ListObjectsV2`) or object retrieval (`GetObject`) operations.
+- **Business & Security Impact**: Any unauthenticated external actor can enumerate every object key stored inside `crapi-vehicle-docs` via the S3 `ListObjectsV2` XML API (`t2.txt`, `testing.txt`) and directly download stored customer files without credentials or session context. In production deployments storing vehicle registration documents, insurance certificates, or inspection media, unauthenticated bucket listing and public read access result in mass customer PII exposure and regulatory compliance breaches.
+- **Steps to Reproduce**:
+  1. Query the S3 `ListObjectsV2` endpoint anonymously via `curl -s "http://localhost:9000/crapi-vehicle-docs/?list-type=2"`.
+  2. Parse the returned XML `<ListBucketResult>` document to enumerate stored `<Key>` entries (`t2.txt` and `testing.txt`).
+  3. Retrieve an enumerated object directly without authentication headers using `curl -i -s "http://localhost:9000/crapi-vehicle-docs/testing.txt"` and observe `HTTP/1.1 200 OK` returning the full file body (`227,232` bytes).
+
+<details>
+<summary><strong>Proof of Concept &amp; Evidence:</strong> Unauthenticated S3 <code>ListObjectsV2</code> &amp; <code>GetObject</code> <code>curl</code> Output &amp; Screenshot (<code>finding-08-s3-public-bucket-exposure.png</code>)</summary>
+
+**Unauthenticated Bucket Enumeration & Object Retrieval:**
+
+```bash
+curl -s "http://localhost:9000/crapi-vehicle-docs/?list-type=2"
+curl -i -s "http://localhost:9000/crapi-vehicle-docs/testing.txt" | head -n 25
+```
+
+**Observed XML Listing &amp; HTTP Response Excerpt:**
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">
+  <Name>crapi-vehicle-docs</Name>
+  <Prefix></Prefix>
+  <KeyCount>2</KeyCount>
+  <MaxKeys>1000</MaxKeys>
+  <IsTruncated>false</IsTruncated>
+  <Contents>
+    <Key>t2.txt</Key>
+    <LastModified>2026-11-28T10:01:16.294Z</LastModified>
+    <ETag>"4aa853b662932c0eb7e6ee938916a805"</ETag>
+    <Size>262083</Size>
+    <StorageClass>STANDARD</StorageClass>
+  </Contents>
+  <Contents>
+    <Key>testing.txt</Key>
+    <LastModified>2026-11-28T10:01:16.291Z</LastModified>
+    <ETag>"c0494c4c258bb687b640952c944493bb"</ETag>
+    <Size>227232</Size>
+    <StorageClass>STANDARD</StorageClass>
+  </Contents>
+</ListBucketResult>
+```
+
+```http
+HTTP/1.1 200 OK
+Accept-Ranges: bytes
+Content-Length: 227232
+Content-Type: text/plain
+ETag: "c0494c4c258bb687b640952c944493bb"
+Last-Modified: Sat, 28 Nov 2026 10:01:16 GMT
+Server: Silo
+X-Amz-Request-Id: 18EC2D63DE72B3BE
+Date: Sat, 28 Nov 2026 10:04:18 GMT
+```
+
+<br />
+
+![Unauthenticated S3 Bucket Object Listing and File Retrieval](../evidence/02-findings/finding-08-s3-public-bucket-exposure.png)
+
+</details>
+
+- **Remediation Recommendation**: Disable all anonymous/public bucket access (`Block All Public Access` and private bucket ACLs on `crapi-vehicle-docs`), enforce least-privilege IAM bucket policies requiring authenticated SigV4 signed requests from authorized backend service principals only, and mediate customer document downloads through backend API authorization checks that issue short-lived pre-signed URLs (`<= 5 minutes`) after verifying object ownership.
+
+---
+
+<div align="left">
+
 #### `[INFO-001]` Extended 7-Day Unrevokable RS256 JWT Lifetime
 
 <table>
@@ -1059,61 +1169,6 @@ Content-Type: application/json
 - **Observation & Security Impact**: Responses from `/workshop/api/*` endpoints (observed on `PUT /workshop/api/shop/orders/11` and `POST /workshop/api/merchant/contact_mechanic`) emit the wildcard header `access-control-allow-origin: *` alongside `Vary: origin, Cookie`. While modern browsers block credentialed cookie-based cross-origin reads with `*`, permissive wildcard CORS expands cross-origin exposure for unauthenticated or bearer-header API interactions and violates strict origin-allowlist hardening.
 - **Remediation Recommendation**: Replace `access-control-allow-origin: *` with an explicit allowlist of trusted first-party frontend origins and validate `Origin` headers strictly against that list.
 
-### 4.3 Technical Finding Template
-
-<!-- Duplicate this template block for additional confirmed vulnerabilities -->
-
-<div align="left">
-
-#### `[CRAPI-XXX]` [Vulnerability Title]
-
-<table>
-  <tbody>
-    <tr>
-      <td><strong>Severity</strong></td>
-      <td><img src="https://img.shields.io/badge/SEVERITY-PENDING-6B7280?style=flat-square" alt="SEVERITY PENDING" /></td>
-      <td><strong>CVSS v3.1 Score</strong></td>
-      <td><code>0.0 (Vector TBD)</code></td>
-    </tr>
-    <tr>
-      <td><strong>OWASP Mapping</strong></td>
-      <td><code>OWASP API Security Top 10 — APIX:2023</code></td>
-      <td><strong>MITRE CWE</strong></td>
-      <td><code>CWE-XXX</code></td>
-    </tr>
-    <tr>
-      <td><strong>Affected Component</strong></td>
-      <td><code>[Service / Microservice]</code></td>
-      <td><strong>Affected Endpoint</strong></td>
-      <td><code>[METHOD /prefix/api/endpoint]</code></td>
-    </tr>
-  </tbody>
-</table>
-
-</div>
-
-- **Description**: Concise technical explanation of the flaw, root cause, and broken control.
-- **Business & Security Impact**: Concrete impact to confidentiality, integrity, availability, or vehicle/customer data.
-- **Steps to Reproduce**:
-  1. Authenticate as a standard user and capture the session token.
-  2. Issue the crafted HTTP request to the affected endpoint.
-  3. Observe unauthorized data exposure or state modification.
-
-<details>
-<summary><strong>Proof of Concept &amp; Evidence:</strong> Request/Response Capture &amp; Screenshot Reference</summary>
-
-```http
-GET /path/to/endpoint HTTP/1.1
-Host: localhost:8888
-Authorization: Bearer <REDACTED_JWT>
-```
-
-*Attach screenshot from `../evidence/02-findings/<filename>.png` once captured.*
-
-</details>
-
-- **Remediation Recommendation**: Actionable engineering fix (code-level control, authorization check, or configuration hardening) and verification criteria.
-
 ---
 
 ## 5. Remediation Roadmap
@@ -1146,8 +1201,8 @@ Authorization: Bearer <REDACTED_JWT>
       <td><strong>Short-Term</strong></td>
       <td><code>8–30 Days</code></td>
       <td><img src="https://img.shields.io/badge/HIGH-EA580C?style=flat-square" alt="HIGH" /></td>
-      <td><code>CRAPI-002</code>, <code>CRAPI-003</code>, <code>CRAPI-005</code></td>
-      <td>Enforce server-side object ownership checks (<code>vehicle.owner_id == current_user.id</code>), strict input DTO allowlisting with server-validated order return workflows, and centralized RBAC enforcement (<code>role == "admin"</code>) across all <code>/admin/*</code> routes.</td>
+      <td><code>CRAPI-002</code>, <code>CRAPI-003</code>, <code>CRAPI-005</code>, <code>CRAPI-008</code></td>
+      <td>Block anonymous S3 bucket access on <code>crapi-vehicle-docs</code> and enforce SigV4 IAM policies with pre-signed URLs; enforce server-side object ownership checks (<code>vehicle.owner_id == current_user.id</code>), strict input DTO allowlisting with server-validated order return workflows, and centralized RBAC enforcement (<code>role == "admin"</code>) across all <code>/admin/*</code> routes.</td>
       <td>Open — Remediation Pending</td>
     </tr>
     <tr>
@@ -1213,6 +1268,14 @@ Authorization: Bearer <REDACTED_JWT>
       <td><img src="https://img.shields.io/badge/HIGH-EA580C?style=flat-square" alt="HIGH" /></td>
       <td><code>8–30 Days</code></td>
       <td>Implement centralized RBAC middleware across all <code>/identity/api/v2/admin/*</code> routes requiring verified <code>admin</code> role claims prior to executing destructive operations.</td>
+      <td>Open</td>
+    </tr>
+    <tr>
+      <td><code>CRAPI-008</code></td>
+      <td>Unauthenticated Cloud S3 Bucket Object Listing &amp; Arbitrary File Exposure</td>
+      <td><img src="https://img.shields.io/badge/HIGH-EA580C?style=flat-square" alt="HIGH" /></td>
+      <td><code>0–14 Days (Immediate / Short-Term)</code></td>
+      <td>Disable anonymous bucket access (<code>Block All Public Access</code>) on <code>crapi-vehicle-docs</code>, enforce least-privilege IAM SigV4 policies, and serve customer files exclusively via ownership-verified, short-lived pre-signed URLs.</td>
       <td>Open</td>
     </tr>
     <tr>

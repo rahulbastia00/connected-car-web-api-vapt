@@ -1,6 +1,12 @@
 # Sensitive engagement tokens & credentials
 evidence/session-tokens.txt
 
+# OWASP ZAP temporary session & log artifacts
+.ZAP/
+.ZAP_D/
+*.zap
+zap.log
+
 # OS & editor artifacts
 .DS_Store
 Thumbs.db
